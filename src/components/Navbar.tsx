@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import Logo from "./Logo";
 import { GitHubIcon } from "./icons";
-import { GITHUB_URL, navLinks } from "@/lib/content";
+import { GITHUB_URL, DOWNLOAD_URL, navLinks } from "@/lib/content";
 import { Container } from "./ui";
 import { cn } from "@/utils/cn";
 
@@ -71,7 +71,7 @@ export default function Navbar() {
               <span className="xl:hidden">GitHub</span>
             </a>
             <a
-              href="#get-snapnotes"
+              href={DOWNLOAD_URL}
               className="inline-flex h-9 items-center gap-1 rounded-full bg-ink-950 px-4 text-[14px] font-medium text-white transition-all hover:bg-ink-800"
             >
               Get SnapNotes
@@ -128,7 +128,7 @@ export default function Navbar() {
                 <GitHubIcon className="h-4 w-4" /> View on GitHub
               </a>
               <a
-                href="#get-snapnotes"
+                href={DOWNLOAD_URL}
                 onClick={() => setOpen(false)}
                 className="inline-flex h-12 items-center justify-center gap-1 rounded-full bg-ink-950 text-[15px] font-medium text-white"
               >

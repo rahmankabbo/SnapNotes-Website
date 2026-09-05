@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Camera } from "lucide-react";
 import { Container, Button, Reveal } from "./ui";
 import { GitHubIcon } from "./icons";
-import { GITHUB_URL } from "@/lib/content";
+import { GITHUB_URL, DOWNLOAD_URL } from "@/lib/content";
 import { cn } from "@/utils/cn";
 
 export default function FinalCTA() {
@@ -35,7 +35,7 @@ export default function FinalCTA() {
               </p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <motion.div animate={reduce ? {} : { y: [0, -1.5, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
-                <Button href="#top" variant="dark" className="h-12 px-7 text-base">
+                <Button href={DOWNLOAD_URL} variant="dark" className="h-12 px-7 text-base">
                   Get SnapNotes
                   <ArrowRight className="h-4 w-4" />
                 </Button>

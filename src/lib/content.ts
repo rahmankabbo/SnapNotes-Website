@@ -10,7 +10,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export const GITHUB_URL = "https://github.com/snapnotes/snapnotes";
+export const GITHUB_URL = "https://github.com/rahmankabbo/SnapNotes";
+export const DOWNLOAD_URL =
+  "https://github.com/rahmankabbo/SnapNotes/releases/download/v2.1.0/SnapNotes-v2.1.0.zip";
 
 export const navLinks = [
   { label: "Features", href: "#features" },

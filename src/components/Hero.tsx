@@ -4,7 +4,7 @@ import { Container, Button } from "./ui";
 import BrowserFrame from "./browser/BrowserFrame";
 import ProductUI from "./browser/ProductUI";
 import { GitHubIcon } from "./icons";
-import { GITHUB_URL } from "@/lib/content";
+import { GITHUB_URL, DOWNLOAD_URL } from "@/lib/content";
 
 export default function Hero() {
   const reduce = useReducedMotion();
@@ -59,7 +59,7 @@ export default function Hero() {
             transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
-            <Button href="#get-snapnotes" variant="primary" className="h-12 px-7 text-base">
+            <Button href={DOWNLOAD_URL} variant="primary" className="h-12 px-7 text-base">
               Get SnapNotes <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Button>
             <Button href={GITHUB_URL} variant="secondary" className="h-12 px-6 text-base">

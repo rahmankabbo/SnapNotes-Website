@@ -1,7 +1,7 @@
 import Logo from "./Logo";
 import { Container } from "./ui";
 import { GitHubIcon } from "./icons";
-import { GITHUB_URL } from "@/lib/content";
+import { GITHUB_URL, DOWNLOAD_URL } from "@/lib/content";
 
 export default function Footer() {
   return (
@@ -32,7 +32,7 @@ export default function Footer() {
                 { label: "Features", href: "#features" },
                 { label: "How it works", href: "#how-it-works" },
                 { label: "Use cases", href: "#use-cases" },
-                { label: "Get SnapNotes", href: "#get-snapnotes" },
+                { label: "Get SnapNotes", href: DOWNLOAD_URL },
               ].map((l) => (
                 <li key={l.label}>
                   <a href={l.href} className="text-ink-800/65 transition-colors hover:text-ink-950">

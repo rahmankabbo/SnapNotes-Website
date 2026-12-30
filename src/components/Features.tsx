@@ -339,7 +339,7 @@ function FastVisual() {
         </div>
       </div>
       <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-ink-950/[0.07] bg-white/70 px-4 py-2.5 text-[12px] text-ink-800/70">
-        <span className="h-2 w-2 rounded-full bg-emerald-500/70" /> lightweight · no account · no cloud dependency
+        <span className="h-2 w-2 rounded-full bg-emerald-500/70" /> lightweight · local-first · zero cloud sync
       </div>
     </div>
   );

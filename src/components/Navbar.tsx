@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Menu, X, ArrowUpRight, UserRound, Shield } from "lucide-react";
 import Logo from "./Logo";
 import { GitHubIcon } from "./icons";
 import { GITHUB_URL, DOWNLOAD_URL, navLinks } from "@/lib/content";
 import { Container } from "./ui";
 import { cn } from "@/utils/cn";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { user, isAdmin } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -70,6 +73,33 @@ export default function Navbar() {
               <span className="hidden xl:inline">View on GitHub</span>
               <span className="xl:hidden">GitHub</span>
             </a>
+            {user ? (
+              <>
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-snap-50 px-3.5 text-[13.5px] font-semibold text-snap-700 ring-1 ring-snap-200/80 transition-colors hover:bg-snap-100"
+                  >
+                    <Shield className="h-3.5 w-3.5" />
+                    Admin
+                  </Link>
+                )}
+                <Link
+                  to="/account"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-950/12 bg-white/80 px-3.5 text-[14px] font-medium text-ink-900 transition-colors hover:border-ink-950/25 hover:bg-white"
+                >
+                  <UserRound className="h-4 w-4 text-snap-600" />
+                  Account
+                </Link>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex h-9 items-center rounded-full border border-ink-950/12 bg-white/80 px-3.5 text-[14px] font-medium text-ink-900 transition-colors hover:border-ink-950/25 hover:bg-white"
+              >
+                Sign in
+              </Link>
+            )}
             <a
               href={DOWNLOAD_URL}
               className="inline-flex h-9 items-center gap-1 rounded-full bg-ink-950 px-4 text-[14px] font-medium text-white transition-all hover:bg-ink-800"
@@ -121,6 +151,34 @@ export default function Navbar() {
               ))}
             </nav>
             <div className="mt-2 flex flex-col gap-2 border-t border-ink-950/[0.06] pt-4">
+              {user ? (
+                <>
+                  <Link
+                    to="/account"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink-900 ring-1 ring-inset ring-ink-900/12"
+                  >
+                    <UserRound className="h-4 w-4 text-snap-600" /> Account
+                  </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-snap-50 text-[15px] font-semibold text-snap-700 ring-1 ring-inset ring-snap-200/80"
+                    >
+                      <Shield className="h-4 w-4" /> Admin Dashboard
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink-900 ring-1 ring-inset ring-ink-900/12"
+                >
+                  Sign in
+                </Link>
+              )}
               <a
                 href={GITHUB_URL}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink-900 ring-1 ring-inset ring-ink-900/12"

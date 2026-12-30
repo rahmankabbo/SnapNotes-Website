@@ -191,10 +191,10 @@ export const faqs: Faq[] = [
   },
   {
     q: "Do I need an account?",
-    a: "No. SnapNotes is designed to work locally, without an account or any data sent to a server.",
+    a: "You can sign in with a free, passwordless SnapNotes account (Email OTP or Google) to activate the extension. Your account stores only minimal identity info — never your notes or study content.",
   },
   {
     q: "Where are my notes stored?",
-    a: "SnapNotes is built with a local-first mindset — your notes and snaps live on your machine. We don't operate clouds or accounts, so there's nothing to sync through a third party.",
+    a: "All screenshots, written notes, YouTube video URLs, video titles, timestamps, and exported documents live exclusively on your local device. We never sync or upload your study content to the cloud.",
   },
 ];

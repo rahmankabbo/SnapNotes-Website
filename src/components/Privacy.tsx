@@ -9,13 +9,13 @@ const POINTS = [
   },
   {
     icon: HardDrive,
-    title: "Local-first mindset",
-    body: "Notes and captures are designed to live on your machine, without a cloud account required.",
+    title: "Local-first storage",
+    body: "All screenshots, notes, YouTube URLs, timestamps, and exports stay strictly on your device — never uploaded to the cloud.",
   },
   {
     icon: UserRound,
-    title: "No account, no lock-in",
-    body: "There's no signup. SnapNotes is an open, independent project you can inspect and even self-host.",
+    title: "Minimal account, zero lock-in",
+    body: "Your free SnapNotes account stores only basic identity for activation. You can log out or delete your account anytime while keeping your local notes.",
   },
 ];
 

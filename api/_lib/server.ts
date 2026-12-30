@@ -14,6 +14,81 @@ export function getSupabaseUrl(): string {
   return url;
 }
 
+export function hasDirectServiceRoleKey(): boolean {
+  return Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim());
+}
+
+/**
+ * Proxies a privileged backend request to the Supabase Edge Function
+ * (`snapnotes-backend`), where Supabase automatically injects the
+ * service-role key inside the isolated Edge runtime without needing
+ * SUPABASE_SERVICE_ROLE_KEY duplicated in Vercel.
+ */
+export async function forwardToEdgeBackend(
+  req: VercelRequest,
+  res: VercelResponse,
+  edgeRoute: string
+): Promise<void> {
+  const baseUrl = getSupabaseUrl().replace(/\/+$/, "");
+  const queryIndex = (req.url ?? "").indexOf("?");
+  const queryString = queryIndex >= 0 ? (req.url ?? "").slice(queryIndex) : "";
+  const targetUrl = `${baseUrl}/functions/v1/snapnotes-backend${edgeRoute}${queryString}`;
+
+  const headers: Record<string, string> = {
+    "x-snapnotes-actor-hash": getClientActorKey(req),
+  };
+
+  const publishableKey = (
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.SUPABASE_PUBLISHABLE_KEY ??
+    ""
+  ).trim();
+  if (publishableKey) {
+    headers.apikey = publishableKey;
+  }
+
+  if (typeof req.headers.authorization === "string" && req.headers.authorization) {
+    headers.authorization = req.headers.authorization;
+  }
+
+  if (typeof req.headers.origin === "string" && req.headers.origin) {
+    headers.origin = req.headers.origin;
+  }
+
+  let body: string | undefined;
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
+    headers["content-type"] = "application/json";
+    if (typeof req.body === "string") {
+      body = req.body;
+    } else if (req.body && typeof req.body === "object") {
+      body = JSON.stringify(req.body);
+    } else {
+      body = "{}";
+    }
+  }
+
+  const upstream = await fetch(targetUrl, {
+    method: req.method ?? "GET",
+    headers,
+    body,
+  });
+
+  const rlRemaining = upstream.headers.get("x-ratelimit-remaining");
+  const rlReset = upstream.headers.get("x-ratelimit-reset");
+  if (rlRemaining) res.setHeader("X-RateLimit-Remaining", rlRemaining);
+  if (rlReset) res.setHeader("X-RateLimit-Reset", rlReset);
+
+  const text = await upstream.text();
+  try {
+    const parsed = text ? JSON.parse(text) : {};
+    res.status(upstream.status).json(parsed);
+  } catch {
+    res.status(upstream.status).json({
+      error: text || `Upstream backend returned HTTP ${upstream.status}.`,
+    });
+  }
+}
+
 export function getSupabaseAdmin(): AdminSupabaseClient {
   if (cachedAdminClient) return cachedAdminClient;
 
@@ -67,6 +142,13 @@ export function setExtensionCorsHeaders(
     .filter(Boolean);
 
   let isAllowed = allowedOrigins.has(origin);
+
+  if (
+    !isAllowed &&
+    /^https:\/\/snap-notes-extension-[a-z0-9-]+\.vercel\.app$/.test(origin)
+  ) {
+    isAllowed = true;
+  }
 
   if (!isAllowed && origin.startsWith("chrome-extension://")) {
     const extId = origin.slice("chrome-extension://".length);

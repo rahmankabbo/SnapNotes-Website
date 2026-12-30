@@ -1,8 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
   enforceRateLimit,
+  forwardToEdgeBackend,
   generateOpaqueCode,
   getSupabaseAdmin,
+  hasDirectServiceRoleKey,
   parseJsonBody,
   setSecurityHeaders,
   sha256Hex,
@@ -21,6 +23,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    if (!hasDirectServiceRoleKey()) {
+      await forwardToEdgeBackend(req, res, "/auth/extension-code");
+      return;
+    }
     const supabaseAdmin = getSupabaseAdmin();
     const user = await verifyAuthenticatedUser(req, res, supabaseAdmin);
     if (!user) return;

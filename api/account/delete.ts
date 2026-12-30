@@ -1,7 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
   enforceRateLimit,
+  forwardToEdgeBackend,
   getSupabaseAdmin,
+  hasDirectServiceRoleKey,
   parseJsonBody,
   setSecurityHeaders,
   verifyAuthenticatedUser,
@@ -16,6 +18,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    if (!hasDirectServiceRoleKey()) {
+      await forwardToEdgeBackend(req, res, "/account/delete");
+      return;
+    }
     const supabaseAdmin = getSupabaseAdmin();
     const user = await verifyAuthenticatedUser(req, res, supabaseAdmin);
     if (!user) return;

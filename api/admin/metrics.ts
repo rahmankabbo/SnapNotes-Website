@@ -1,7 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
   enforceRateLimit,
+  forwardToEdgeBackend,
   getSupabaseAdmin,
+  hasDirectServiceRoleKey,
   setSecurityHeaders,
   verifyAuthenticatedUser,
 } from "../_lib/server.js";
@@ -17,6 +19,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    if (!hasDirectServiceRoleKey()) {
+      await forwardToEdgeBackend(req, res, "/admin/metrics");
+      return;
+    }
     const supabaseAdmin = getSupabaseAdmin();
     const user = await verifyAuthenticatedUser(req, res, supabaseAdmin);
     if (!user) return;

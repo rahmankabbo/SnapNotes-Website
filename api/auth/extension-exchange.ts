@@ -2,9 +2,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 import {
   enforceRateLimit,
+  forwardToEdgeBackend,
   getClientActorKey,
   getSupabaseAdmin,
   getSupabaseUrl,
+  hasDirectServiceRoleKey,
   parseJsonBody,
   setExtensionCorsHeaders,
   setSecurityHeaders,
@@ -34,6 +36,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    if (!hasDirectServiceRoleKey()) {
+      await forwardToEdgeBackend(req, res, "/auth/extension-exchange");
+      return;
+    }
     const supabaseAdmin = getSupabaseAdmin();
 
     const allowed = await enforceRateLimit(

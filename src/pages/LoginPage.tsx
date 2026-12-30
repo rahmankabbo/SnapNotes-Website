@@ -24,10 +24,8 @@ function sanitizeNextPath(raw: string | null): string {
 }
 
 function getAppOrigin(): string {
-  const configured = import.meta.env.VITE_APP_URL?.trim();
-  if (configured && /^https?:\/\//i.test(configured)) {
-    return configured.replace(/\/+$/, "");
-  }
+  // Always redirect back to the current origin (Production, Preview, or localhost)
+  // so Preview deployments do not redirect callbacks to Production.
   return window.location.origin;
 }
 
@@ -87,15 +85,22 @@ export default function LoginPage() {
       });
 
       if (otpError) {
-        setError(otpError.message);
+        if (/rate limit|too many|429|security purposes/i.test(otpError.message)) {
+          setError(
+            "Too many code requests in a short time. Please wait a minute before requesting another email code."
+          );
+        } else {
+          setError(otpError.message);
+        }
         return;
       }
 
       setEmail(trimmedEmail);
+      setOtp("");
       setStep("otp");
       setResendCooldown(60);
       setInfo(
-        "We sent a verification code to your email. Enter the 6-digit code below (or click the verification link in the email)."
+        "We sent a numeric verification code to your email. Enter the 6-digit code below (or click the verification link in the email)."
       );
     } catch {
       setError("Unable to send verification code. Please try again.");
@@ -125,7 +130,18 @@ export default function LoginPage() {
       });
 
       if (verifyError) {
-        setError(verifyError.message);
+        setOtp("");
+        if (/expired/i.test(verifyError.message)) {
+          setError(
+            "That verification code has expired. Click 'Resend verification code' below for a fresh code."
+          );
+        } else if (/invalid|token/i.test(verifyError.message)) {
+          setError(
+            "Invalid verification code. Please double-check the digits or request a new code."
+          );
+        } else {
+          setError(verifyError.message);
+        }
         return;
       }
 

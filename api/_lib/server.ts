@@ -127,6 +127,7 @@ export function setExtensionCorsHeaders(
 
   const allowedOrigins = new Set<string>([
     "https://snap-notes-extension.vercel.app",
+    "https://snap-notes-extension-git-feat-auth-backend-admin-seam8.vercel.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
   ]);
@@ -136,19 +137,18 @@ export function setExtensionCorsHeaders(
     allowedOrigins.add(configuredAppUrl);
   }
 
+  // Allow ONLY the current exact Vercel preview deployment URL (never arbitrary *.vercel.app)
+  const vercelUrl = (process.env.VERCEL_URL ?? "").trim();
+  if (process.env.VERCEL_ENV === "preview" && vercelUrl && !vercelUrl.includes("/")) {
+    allowedOrigins.add(`https://${vercelUrl}`);
+  }
+
   const configuredExtIds = (process.env.ALLOWED_EXTENSION_IDS ?? "")
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
 
   let isAllowed = allowedOrigins.has(origin);
-
-  if (
-    !isAllowed &&
-    /^https:\/\/snap-notes-extension-[a-z0-9-]+\.vercel\.app$/.test(origin)
-  ) {
-    isAllowed = true;
-  }
 
   if (!isAllowed && origin.startsWith("chrome-extension://")) {
     const extId = origin.slice("chrome-extension://".length);

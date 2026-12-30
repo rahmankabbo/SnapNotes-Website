@@ -80,14 +80,21 @@ function generateOpaqueCode(): string {
   return bytesToBase64Url(bytes);
 }
 
+async function getEdgePeerKey(req: Request): Promise<string> {
+  const peerIp =
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() ||
+    "unknown";
+  return (await sha256Hex(`peer:${peerIp}`)).slice(0, 32);
+}
+
 async function getClientActorKey(req: Request): Promise<string> {
   const explicit = req.headers.get("x-snapnotes-actor-hash")?.trim();
   if (explicit && /^[a-f0-9]{16,64}$/i.test(explicit)) {
     return explicit.toLowerCase().slice(0, 32);
   }
-  const forwarded = req.headers.get("x-forwarded-for") ?? "";
-  const rawIp = forwarded.split(",")[0]?.trim() || "unknown";
-  return (await sha256Hex(`ip:${rawIp}`)).slice(0, 32);
+  return getEdgePeerKey(req);
 }
 
 async function enforceRateLimit(
@@ -184,16 +191,15 @@ function resolveExtensionCors(req: Request): {
   const origin = req.headers.get("origin") ?? "";
   if (!origin) return { allowed: true, headers: {} };
 
+  // Strict exact origin allowlist — no arbitrary *.vercel.app wildcard matching
   const allowedOrigins = new Set([
     "https://snap-notes-extension.vercel.app",
+    "https://snap-notes-extension-git-feat-auth-backend-admin-seam8.vercel.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
   ]);
 
   let allowed = allowedOrigins.has(origin);
-  if (!allowed && /^https:\/\/snap-notes-extension-[a-z0-9-]+\.vercel\.app$/.test(origin)) {
-    allowed = true;
-  }
   if (!allowed && /^chrome-extension:\/\/[a-p]{32}$/.test(origin)) {
     allowed = true;
   }
@@ -498,6 +504,17 @@ Deno.serve(async (req: Request) => {
           ...cors.headers,
           Allow: "POST, OPTIONS",
         });
+      }
+
+      // Dual-bucket rate limit: unspoofable Edge peer IP + end-user actor bucket
+      const peerKey = await getEdgePeerKey(req);
+      const peerRl = await enforceRateLimit(admin, "extension-exchange-peer", peerKey, 60, 60);
+      if (!peerRl.allowed) {
+        return jsonResponse(
+          { error: "Too many requests. Please wait a moment and try again." },
+          429,
+          { ...cors.headers, ...peerRl.headers }
+        );
       }
 
       const actorKey = await getClientActorKey(req);
